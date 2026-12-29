@@ -1,0 +1,17 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<p id="s">Loading…</p>
+<script type="module">
+try {
+  const T = await import('https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js');
+  const r = new T.WebGLRenderer();
+  r.setSize(300, 300);
+  document.body.append(r.domElement);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1);
+  cam.position.z = 3;
+  const cube = new T.Mesh(new T.BoxGeometry(), new T.MeshNormalMaterial());
+  scene.add(cube);
+  r.setAnimationLoop(t => { cube.rotation.y = t / 1000; r.render(scene, cam); });
+  s.textContent = 'OK: Three.js r' + T.REVISION;
+} catch (e) { s.textContent = 'Error: ' + e.message; }
+</script>
