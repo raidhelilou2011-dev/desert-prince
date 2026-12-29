@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CONFIG } from '../config.js';
 import { createPlayer } from '../player/player.js';
+import { createMovement } from '../player/movement.js';
 
 export function createTestScene(canvas) {
   const scene = new THREE.Scene();
@@ -38,15 +39,20 @@ export function createTestScene(canvas) {
   scene.add(floor);
   scene.add(new THREE.GridHelper(30, 30, 0x6b5436, 0x8d744d));
 
-  // Create warrior
   const player = createPlayer(scene);
+  const updateMovement = createMovement(player);
 
   return {
     scene,
     camera,
 
     update(delta) {
-      player.rotation.y += delta * 0.5;
+      updateMovement(delta);
+      controls.target.set(
+        player.position.x,
+        1,
+        player.position.z
+      );
       controls.update();
     },
   };
