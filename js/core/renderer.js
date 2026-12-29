@@ -2,15 +2,19 @@ import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 
 export function createRenderer(container) {
+  if (!container) {
+    throw new Error('Game container not found');
+  }
+
   const renderer = new THREE.WebGLRenderer({
-    antialias: CONFIG.antialias,
-    powerPreference: 'high-performance',
+    antialias: false,
+    powerPreference: 'default',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, CONFIG.maxPixelRatio));
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  container.append(renderer.domElement);
-  renderer.domElement.addEventListener('webglcontextlost', () => {
-    console.error('WebGL context lost. Reload the page.');
-  });
+
+  container.appendChild(renderer.domElement);
+
   return renderer;
 }
