@@ -1,21 +1,30 @@
+
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CONFIG } from '../config.js';
+import { createPlayer } from '../player/player.js';
 
 export function createTestScene(canvas) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x87a7c7);
 
-  const camera = new THREE.PerspectiveCamera(CONFIG.fov, window.innerWidth / window.innerHeight, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(
+    CONFIG.fov,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    200
+  );
+
   camera.position.set(6, 5, 8);
 
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(0, 1, 0);
   controls.enableDamping = true;
-  controls.maxPolarAngle = Math.PI * 0.48; // stay above the floor
+  controls.maxPolarAngle = Math.PI * 0.48;
   controls.update();
 
   scene.add(new THREE.HemisphereLight(0xfff1d6, 0x5a4a38, 1.6));
+
   const sun = new THREE.DirectionalLight(0xffffff, 1.8);
   sun.position.set(5, 10, 4);
   scene.add(sun);
@@ -24,22 +33,20 @@ export function createTestScene(canvas) {
     new THREE.PlaneGeometry(30, 30),
     new THREE.MeshLambertMaterial({ color: 0xc9a66b })
   );
-  floor.rotation.x = -Math.PI / 2;
-  scene.add(floor, new THREE.GridHelper(30, 30, 0x6b5436, 0x8d744d));
 
-  // 1 unit = 1 metre. The red capsule is a 1.8 m stand-in for scale.
-  const marker = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.35, 1.1, 4, 12),
-    new THREE.MeshLambertMaterial({ color: 0x9e2b25 })
-  );
-  marker.position.y = 0.9;
-  scene.add(marker);
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+  scene.add(new THREE.GridHelper(30, 30, 0x6b5436, 0x8d744d));
+
+  // Create warrior
+  const player = createPlayer(scene);
 
   return {
     scene,
     camera,
+
     update(delta) {
-      marker.rotation.y += delta;
+      player.rotation.y += delta * 0.5;
       controls.update();
     },
   };
